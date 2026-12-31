@@ -40,12 +40,12 @@ constexpr size_t kLeftStick = 0;
 constexpr size_t kRightStick = 1;
 constexpr float kDeadZone = 0.12f;
 
-// Grey and see-through, so the overlay does not hide the game.
-constexpr ImU32 kFill = IM_COL32(90, 90, 90, 55);
-constexpr ImU32 kFillHeld = IM_COL32(200, 200, 200, 105);
-constexpr ImU32 kRing = IM_COL32(215, 215, 215, 105);
-constexpr ImU32 kLabel = IM_COL32(230, 230, 230, 150);
-constexpr ImU32 kKnob = IM_COL32(225, 225, 225, 130);
+// Batman: Arkham City tactical dark-blue / cyan theme
+constexpr ImU32 kFill = IM_COL32(15, 22, 32, 95);
+constexpr ImU32 kFillHeld = IM_COL32(55, 165, 235, 145);
+constexpr ImU32 kRing = IM_COL32(115, 195, 245, 165);
+constexpr ImU32 kLabel = IM_COL32(225, 242, 255, 220);
+constexpr ImU32 kKnob = IM_COL32(140, 210, 255, 175);
 
 struct Finger {
   int control = -1;
@@ -68,11 +68,7 @@ State& state() {
   return s;
 }
 
-// Sized from the screen height so the controls keep their physical size on
-// 16:9 and 20:9 panels. The left half of the screen outside the buttons is the
-// left stick (it centres wherever the finger lands); the right half is the
-// right stick, i.e. the camera. The radar moves to the top-left corner while
-// the overlay is up (ContextTouchHudLayoutActive).
+// Enlarged Arkham-style layout sized from screen height for 16:9 and 20:9 panels.
 std::array<Control, kControlCount> BuildLayout(float w, float h) {
   std::array<Control, kControlCount> c{};
   size_t n = 0;
@@ -80,43 +76,42 @@ std::array<Control, kControlCount> BuildLayout(float w, float h) {
                        const char* label, ImU32 color = 0) {
     c[n++] = Control{kind, x, y, r, button, index, label, color};
   };
-  const float lx = 0.12f * w;
-  // Sticks first: kLeftStick, kRightStick. The right stick has no resting
-  // place; it appears where the camera finger lands.
-  add(Kind::kStick, lx, 0.72f * h, 0.105f * h, 0, 0, "L");
-  add(Kind::kStick, w * 0.75f, 0.60f * h, 0.095f * h, 0, 1, "R");
-  // D-pad, right of the left stick.
-  const float dx = lx + 0.26f * h, dy = 0.86f * h, arm = 0.078f * h, dr = 0.042f * h;
+  const float lx = 0.135f * w;
+  // Sticks first: kLeftStick, kRightStick.
+  add(Kind::kStick, lx, 0.72f * h, 0.130f * h, 0, 0, "L");
+  add(Kind::kStick, w * 0.75f, 0.60f * h, 0.115f * h, 0, 1, "R");
+  // D-pad, right of the left stick (enlarged).
+  const float dx = lx + 0.30f * h, dy = 0.82f * h, arm = 0.095f * h, dr = 0.052f * h;
   add(Kind::kArrow, dx, dy - arm, dr, rex::input::X_INPUT_GAMEPAD_DPAD_UP, 0, "");
   add(Kind::kArrow, dx, dy + arm, dr, rex::input::X_INPUT_GAMEPAD_DPAD_DOWN, 1, "");
   add(Kind::kArrow, dx - arm, dy, dr, rex::input::X_INPUT_GAMEPAD_DPAD_LEFT, 2, "");
   add(Kind::kArrow, dx + arm, dy, dr, rex::input::X_INPUT_GAMEPAD_DPAD_RIGHT, 3, "");
-  // LT over LB above the left stick, L3 beside LB.
-  const float br = 0.048f * h, small = 0.036f * h;
-  add(Kind::kTrigger, lx, 0.355f * h, br, 0, 0, "LT");
-  add(Kind::kButton, lx, 0.475f * h, br, rex::input::X_INPUT_GAMEPAD_LEFT_SHOULDER, 0, "LB");
-  add(Kind::kButton, lx + 0.115f * h, 0.475f * h, small, rex::input::X_INPUT_GAMEPAD_LEFT_THUMB, 0,
+  // LT over LB above the left stick, L3 beside LB (enlarged).
+  const float br = 0.062f * h, small = 0.046f * h;
+  add(Kind::kTrigger, lx, 0.31f * h, br, 0, 0, "LT");
+  add(Kind::kButton, lx, 0.455f * h, br, rex::input::X_INPUT_GAMEPAD_LEFT_SHOULDER, 0, "LB");
+  add(Kind::kButton, lx + 0.145f * h, 0.455f * h, small, rex::input::X_INPUT_GAMEPAD_LEFT_THUMB, 0,
       "L3");
-  // A/B/X/Y diamond in the lower right, with the Xbox 360 letter colours.
-  const float fx = w - 0.52f * h, fy = 0.80f * h, fs = 0.097f * h, fr = 0.052f * h;
+  // A/B/X/Y diamond in the lower right (enlarged, Arkham-style spacing & crisp colors).
+  const float fx = w - 0.30f * h, fy = 0.74f * h, fs = 0.125f * h, fr = 0.068f * h;
   add(Kind::kButton, fx, fy + fs, fr, rex::input::X_INPUT_GAMEPAD_A, 0, "A",
-      IM_COL32(110, 205, 80, 170));
+      IM_COL32(120, 235, 110, 230));
   add(Kind::kButton, fx + fs, fy, fr, rex::input::X_INPUT_GAMEPAD_B, 0, "B",
-      IM_COL32(235, 75, 70, 170));
+      IM_COL32(255, 95, 90, 230));
   add(Kind::kButton, fx - fs, fy, fr, rex::input::X_INPUT_GAMEPAD_X, 0, "X",
-      IM_COL32(75, 145, 240, 170));
+      IM_COL32(95, 185, 255, 230));
   add(Kind::kButton, fx, fy - fs, fr, rex::input::X_INPUT_GAMEPAD_Y, 0, "Y",
-      IM_COL32(245, 205, 50, 170));
-  // RT over RB at the right edge, R3 beside RB.
-  const float rx = w - 0.17f * h;
-  add(Kind::kTrigger, rx, 0.47f * h, br, 0, 1, "RT");
-  add(Kind::kButton, rx, 0.59f * h, br, rex::input::X_INPUT_GAMEPAD_RIGHT_SHOULDER, 0, "RB");
-  add(Kind::kButton, rx - 0.115f * h, 0.59f * h, small, rex::input::X_INPUT_GAMEPAD_RIGHT_THUMB, 0,
+      IM_COL32(255, 220, 75, 230));
+  // RT over RB at the right edge, R3 beside RB (enlarged).
+  const float rx = w - 0.14f * h;
+  add(Kind::kTrigger, rx, 0.31f * h, br, 0, 1, "RT");
+  add(Kind::kButton, rx, 0.455f * h, br, rex::input::X_INPUT_GAMEPAD_RIGHT_SHOULDER, 0, "RB");
+  add(Kind::kButton, rx - 0.145f * h, 0.455f * h, small, rex::input::X_INPUT_GAMEPAD_RIGHT_THUMB, 0,
       "R3");
-  // Back and Start in the middle of the top edge.
-  const float sr = 0.036f * h;
-  add(Kind::kButton, 0.44f * w, 0.075f * h, sr, rex::input::X_INPUT_GAMEPAD_BACK, 0, "BACK");
-  add(Kind::kButton, 0.56f * w, 0.075f * h, sr, rex::input::X_INPUT_GAMEPAD_START, 0, "START");
+  // Back and Start in the middle of the top edge (slightly larger).
+  const float sr = 0.044f * h;
+  add(Kind::kButton, 0.43f * w, 0.08f * h, sr, rex::input::X_INPUT_GAMEPAD_BACK, 0, "BACK");
+  add(Kind::kButton, 0.57f * w, 0.08f * h, sr, rex::input::X_INPUT_GAMEPAD_START, 0, "START");
   return c;
 }
 
@@ -138,9 +133,6 @@ int HitTest(const std::array<Control, kControlCount>& controls, float px, float 
   return int(px < w * 0.5f ? kLeftStick : kRightStick);
 }
 
-// The origin that draws a label's ink centred on `center`: horizontally by its
-// advance, vertically by the glyph box of its first letter (labels are capitals),
-// not by the line height, which leaves letters sitting high.
 ImVec2 LabelOrigin(ImFont* font, float size, const char* label, ImVec2 center) {
   const ImVec2 text = font->CalcTextSizeA(size, FLT_MAX, 0.0f, label);
   float y = center.y - text.y * 0.5f;
@@ -162,11 +154,10 @@ void Draw(ImDrawList* draw, ImFont* font, float font_size, const State& s) {
     const bool active = s.held[i];
     const float radius = control.r;
     if (control.kind == Kind::kStick) {
-      // The camera stick shows only while it is being used.
       if (control.index == 1 && !active) continue;
       const ImVec2 center = active ? s.stick_origin[control.index] : ImVec2(control.x, control.y);
       draw->AddCircleFilled(center, radius, kFill, 48);
-      draw->AddCircle(center, radius, kRing, 48, std::max(1.0f, radius * 0.025f));
+      draw->AddCircle(center, radius, kRing, 48, std::max(1.5f, radius * 0.038f));
       const ImVec2 knob(center.x + s.stick_x[control.index] * radius * 0.55f,
                         center.y + s.stick_y[control.index] * radius * 0.55f);
       draw->AddCircleFilled(knob, radius * 0.34f, kKnob, 32);
@@ -174,9 +165,9 @@ void Draw(ImDrawList* draw, ImFont* font, float font_size, const State& s) {
     }
     const ImVec2 center(control.x, control.y);
     draw->AddCircleFilled(center, radius, active ? kFillHeld : kFill, 48);
-    draw->AddCircle(center, radius, kRing, 48, std::max(1.0f, radius * 0.025f));
+    draw->AddCircle(center, radius, kRing, 48, std::max(1.5f, radius * 0.038f));
     if (control.kind == Kind::kArrow) {
-      const float t = radius * 0.42f;
+      const float t = radius * 0.44f;
       ImVec2 a, b, c;
       switch (control.index) {
         case 0: a = {center.x, center.y - t}; b = {center.x - t, center.y + t * 0.6f}; c = {center.x + t, center.y + t * 0.6f}; break;
@@ -187,7 +178,6 @@ void Draw(ImDrawList* draw, ImFont* font, float font_size, const State& s) {
       draw->AddTriangleFilled(a, b, c, kLabel);
       continue;
     }
-    // Letters fill most of the circle; longer labels are fitted to its width.
     const ImVec2 natural = font->CalcTextSizeA(font_size, FLT_MAX, 0.0f, control.label);
     const float size = control.label[1] == 0 ? radius * 0.95f
         : natural.x > 0.0f ? std::min(radius * 0.62f, font_size * radius * 1.35f / natural.x)
@@ -225,7 +215,6 @@ bool UpdateAndDrawGamepadTouchOverlay(ImDrawList* draw, ImFont* font, float font
   s.visible = true;
   s.controls = BuildLayout(width, height);
 
-  // Every finger currently on the screen, from every touch device.
   std::unordered_map<uint64_t, ImVec2> touches;
   int device_count = 0;
   if (SDL_TouchID* devices = SDL_GetTouchDevices(&device_count)) {
@@ -257,8 +246,6 @@ bool UpdateAndDrawGamepadTouchOverlay(ImDrawList* draw, ImFont* font, float font
   for (const auto& [key, position] : touches) {
     auto found = s.fingers.find(key);
     if (found == s.fingers.end()) {
-      // A finger belongs to what it first landed on until it lifts. A stick
-      // centres under the finger, kept fully on screen; one finger per stick.
       int control = HitTest(s.controls, position.x, position.y, width);
       if (control >= 0 && s.controls[control].kind == Kind::kStick) {
         const auto& stick = s.controls[control];
@@ -314,7 +301,6 @@ bool ReadGamepadTouchOverlay(uint32_t user, rex::input::X_INPUT_GAMEPAD* output)
       buttons |= control.button;
     }
   }
-  // Radial dead zone per stick; screen Y points down, the pad's up.
   const auto stick = [&](int i, int16_t* x_out, int16_t* y_out) {
     const float x = s.stick_x[i], y = s.stick_y[i];
     const float length = std::hypot(x, y);
